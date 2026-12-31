@@ -32,17 +32,24 @@ local function DebugLog(level, ...)
     if level > LOG_LEVEL then return end
     
     local args = {...}
-    local message = "[每日惊喜] "
+    local message = "[每日惊喜 2027] "
     for i, v in ipairs(args) do
         message = message .. tostring(v) .. " "
     end
     
+    -- 始终使用 print，确保日志在服务器或客户端都能输出
     _G.print(message)
-    if TheNet:GetIsServer() then
-        TheNet:SystemMessage(message)
+    
+    -- 使用 pcall 安全调用 SystemMessage，防止 TheNet 对象异常导致崩溃
+    if TheNet and TheNet:GetIsServer() then
+        local ok, err = pcall(function()
+            TheNet:SystemMessage(message)
+        end)
+        if not ok then
+            _G.print("[每日惊喜 2027] 系统消息发送失败: " .. tostring(err))
+        end
     end
 end
-
 -- mod初始化提示
 DebugLog(1, "开始加载mod")
 
